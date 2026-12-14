@@ -1,25 +1,13 @@
 import { sql } from "drizzle-orm";
-import {
-  boolean,
-  date,
-  index,
-  integer,
-  jsonb,
-  pgEnum,
-  pgTable,
-  text,
-  timestamp,
-  uniqueIndex,
-  uuid,
-} from "drizzle-orm/pg-core";
+import { index, integer, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
 
-export const eventSource = pgEnum("event_source", ["airbnb", "booking", "manual"]);
-export const eventStatus = pgEnum("event_status", ["confirmed", "cancelled"]);
-export const syncStatus = pgEnum("sync_status", ["success", "error", "skipped"]);
-export const syncRunStatus = pgEnum("sync_run_status", ["running", "success", "error"]);
+const uuid = () => crypto.randomUUID();
+const now = () => new Date();
 
-export const properties = pgTable("properties", {
-  id: uuid("id").primaryKey().defaultRandom(),
+export const properties = sqliteTable("properties", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(uuid),
   name: text("name").notNull(),
   /** IANA timezone used to resolve date-times in upstream feeds. */
   timezone: text("timezone").notNull().default("Europe/Madrid"),
@@ -27,45 +15,49 @@ export const properties = pgTable("properties", {
   bookingImportUrl: text("booking_import_url"),
   /** Secret segment of the published feed URLs; rotatable. */
   feedToken: text("feed_token").notNull().unique(),
-  isActive: boolean("is_active").notNull().default(true),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  isActive: integer("is_active", { mode: "boolean" }).notNull().default(true),
+  createdAt: integer("created_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+  updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
 });
 
-export const events = pgTable(
+export const events = sqliteTable(
   "events",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    propertyId: uuid("property_id")
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(uuid),
+    propertyId: text("property_id")
       .notNull()
       .references(() => properties.id, { onDelete: "cascade" }),
-    source: eventSource("source").notNull(),
+    source: text("source", { enum: ["airbnb", "booking", "manual"] }).notNull(),
     /** UID from the upstream feed. Null for manual blocks. */
     externalUid: text("external_uid"),
     /** Check-in / first blocked day, inclusive. */
-    startDate: date("start_date", { mode: "string" }).notNull(),
+    startDate: text("start_date").notNull(),
     /** Check-out / first free day, exclusive. */
-    endDate: date("end_date", { mode: "string" }).notNull(),
+    endDate: text("end_date").notNull(),
     summary: text("summary"),
     /**
      * Upstream DESCRIPTION, kept only for echo detection (our own feeds embed a
      * marker there). Never rendered in the dashboard and never re-published.
      */
     description: text("description"),
-    status: eventStatus("status").notNull().default("confirmed"),
+    status: text("status", { enum: ["confirmed", "cancelled"] })
+      .notNull()
+      .default("confirmed"),
     /**
      * True when the event is actually one of our own published blocks that a
      * platform re-exported. Echoes are stored for observability but are never
      * published again and never take part in conflict detection.
      */
-    isEcho: boolean("is_echo").notNull().default(false),
+    isEcho: integer("is_echo", { mode: "boolean" }).notNull().default(false),
     echoReason: text("echo_reason"),
     /** Consecutive successful syncs in which the event was absent upstream. */
     missedSyncs: integer("missed_syncs").notNull().default(0),
-    firstSeenAt: timestamp("first_seen_at", { withTimezone: true }).notNull().defaultNow(),
-    lastSeenAt: timestamp("last_seen_at", { withTimezone: true }),
-    cancelledAt: timestamp("cancelled_at", { withTimezone: true }),
-    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+    firstSeenAt: integer("first_seen_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    lastSeenAt: integer("last_seen_at", { mode: "timestamp_ms" }),
+    cancelledAt: integer("cancelled_at", { mode: "timestamp_ms" }),
+    updatedAt: integer("updated_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
   },
   (t) => [
     uniqueIndex("events_source_uid_unique").on(t.propertyId, t.source, t.externalUid),
@@ -74,17 +66,19 @@ export const events = pgTable(
   ],
 );
 
-export const syncLogs = pgTable(
+export const syncLogs = sqliteTable(
   "sync_logs",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    propertyId: uuid("property_id")
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(uuid),
+    propertyId: text("property_id")
       .notNull()
       .references(() => properties.id, { onDelete: "cascade" }),
-    source: eventSource("source").notNull(),
-    status: syncStatus("status").notNull(),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull(),
-    finishedAt: timestamp("finished_at", { withTimezone: true }).notNull().defaultNow(),
+    source: text("source", { enum: ["airbnb", "booking", "manual"] }).notNull(),
+    status: text("status", { enum: ["success", "error", "skipped"] }).notNull(),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull(),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
     durationMs: integer("duration_ms").notNull().default(0),
     eventsFound: integer("events_found").notNull().default(0),
     newEvents: integer("new_events").notNull().default(0),
@@ -93,14 +87,18 @@ export const syncLogs = pgTable(
   (t) => [index("sync_logs_property_started_idx").on(t.propertyId, t.startedAt)],
 );
 
-export const syncRuns = pgTable(
+export const syncRuns = sqliteTable(
   "sync_runs",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    status: syncRunStatus("status").notNull().default("running"),
-    startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
-    finishedAt: timestamp("finished_at", { withTimezone: true }),
-    summary: jsonb("summary"),
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(uuid),
+    status: text("status", { enum: ["running", "success", "error"] })
+      .notNull()
+      .default("running"),
+    startedAt: integer("started_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    finishedAt: integer("finished_at", { mode: "timestamp_ms" }),
+    summary: text("summary", { mode: "json" }).$type<unknown>(),
   },
   (t) => [
     // At most one run may be "running" at a time: a cheap, portable mutex that
@@ -109,22 +107,24 @@ export const syncRuns = pgTable(
   ],
 );
 
-export const conflicts = pgTable(
+export const conflicts = sqliteTable(
   "conflicts",
   {
-    id: uuid("id").primaryKey().defaultRandom(),
-    propertyId: uuid("property_id")
+    id: text("id")
+      .primaryKey()
+      .$defaultFn(uuid),
+    propertyId: text("property_id")
       .notNull()
       .references(() => properties.id, { onDelete: "cascade" }),
-    airbnbEventId: uuid("airbnb_event_id")
+    airbnbEventId: text("airbnb_event_id")
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
-    bookingEventId: uuid("booking_event_id")
+    bookingEventId: text("booking_event_id")
       .notNull()
       .references(() => events.id, { onDelete: "cascade" }),
-    detectedAt: timestamp("detected_at", { withTimezone: true }).notNull().defaultNow(),
-    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
-    notifiedAt: timestamp("notified_at", { withTimezone: true }),
+    detectedAt: integer("detected_at", { mode: "timestamp_ms" }).notNull().$defaultFn(now),
+    resolvedAt: integer("resolved_at", { mode: "timestamp_ms" }),
+    notifiedAt: integer("notified_at", { mode: "timestamp_ms" }),
   },
   (t) => [
     uniqueIndex("conflicts_pair_unique").on(t.airbnbEventId, t.bookingEventId),

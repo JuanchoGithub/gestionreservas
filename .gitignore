@@ -5,7 +5,8 @@ build
 .env
 .env.local
 .env.*.local
-.pglite
+local.db
+local.db-*
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store

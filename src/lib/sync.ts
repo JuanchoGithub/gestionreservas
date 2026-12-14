@@ -60,7 +60,11 @@ function sourceUrl(property: Property, source: FeedSource): string | null {
 
 function isUniqueViolation(error: unknown): boolean {
   const message = error instanceof Error ? error.message : String(error);
-  return /23505|duplicate key|unique constraint/i.test(message);
+  const code = (error as { code?: unknown } | null)?.code;
+  return (
+    /23505|duplicate key|unique constraint/i.test(message) ||
+    (typeof code === "string" && /SQLITE_CONSTRAINT_(UNIQUE|PRIMARYKEY)/i.test(code))
+  );
 }
 
 async function consecutiveFailures(propertyId: string, source: FeedSource): Promise<number> {

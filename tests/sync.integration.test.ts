@@ -3,18 +3,18 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-process.env.PGLITE_PATH = "memory://";
+process.env.TURSO_DATABASE_URL = ":memory:";
 process.env.ALLOW_PRIVATE_FEED_HOSTS = "true";
 process.env.ICS_DOMAIN = "gestionreservas.local";
 process.env.ADMIN_PASSWORD = "test-password";
 process.env.AUTH_SECRET = "test-secret";
-delete process.env.DATABASE_URL;
+delete process.env.TURSO_AUTH_TOKEN;
 delete process.env.TELEGRAM_BOT_TOKEN;
 delete process.env.TELEGRAM_CHAT_ID;
 
 const { getDb, closeDb } = await import("@/lib/db");
 const { events, properties, conflicts, syncLogs } = await import("@/lib/db/schema");
-const { migrate } = await import("drizzle-orm/pglite/migrator");
+const { migrate } = await import("drizzle-orm/libsql/migrator");
 const { syncProperty } = await import("@/lib/sync");
 const { renderPropertyFeed } = await import("@/lib/feed");
 const { eq } = await import("drizzle-orm");

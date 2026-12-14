@@ -1,31 +1,28 @@
 import "./load-env";
+import { createClient } from "@libsql/client";
+import { drizzle } from "drizzle-orm/libsql";
+import { migrate } from "drizzle-orm/libsql/migrator";
 import { getConfig } from "../src/lib/env";
 
 /**
  * Apply the SQL migrations in ./drizzle to whichever database is configured:
- * a real Postgres (DATABASE_URL) or the embedded PGlite directory used locally.
+ * a remote Turso database, or the local SQLite file used for development.
  */
 async function main() {
-  const { databaseUrl } = getConfig();
+  const { tursoDatabaseUrl, tursoAuthToken } = getConfig();
+  const url = tursoDatabaseUrl ?? "file:local.db";
 
-  if (databaseUrl) {
-    const postgres = (await import("postgres")).default;
-    const { drizzle } = await import("drizzle-orm/postgres-js");
-    const { migrate } = await import("drizzle-orm/postgres-js/migrator");
-    const client = postgres(databaseUrl, { max: 1, prepare: false, onnotice: () => {} });
+  const client = createClient({ url, authToken: tursoAuthToken ?? undefined });
+  try {
     await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
-    await client.end();
-    console.log("Migrations applied to DATABASE_URL.");
-    return;
+    console.log(
+      tursoDatabaseUrl
+        ? "Migrations applied to TURSO_DATABASE_URL."
+        : "Migrations applied to the local SQLite database (local.db).",
+    );
+  } finally {
+    client.close();
   }
-
-  const { PGlite } = await import("@electric-sql/pglite");
-  const { drizzle } = await import("drizzle-orm/pglite");
-  const { migrate } = await import("drizzle-orm/pglite/migrator");
-  const client = new PGlite(process.env.PGLITE_PATH ?? ".pglite");
-  await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
-  await client.close();
-  console.log(`Migrations applied to embedded database at ${process.env.PGLITE_PATH ?? ".pglite"}.`);
 }
 
 main().catch((error) => {

@@ -16,7 +16,7 @@ import {
 } from "@/lib/auth";
 import { isValidISODate, isValidTimeZone } from "@/lib/dates";
 import { getDb } from "@/lib/db";
-import { events, properties } from "@/lib/db/schema";
+import { conflicts, events, properties, syncLogs } from "@/lib/db/schema";
 import { syncPropertyById } from "@/lib/sync";
 
 function text(formData: FormData, key: string, max = 500): string {
@@ -136,7 +136,13 @@ export async function deletePropertyAction(formData: FormData): Promise<void> {
   await requireAuth();
   const id = text(formData, "id", 64);
   if (!id) redirect("/");
-  await getDb().delete(properties).where(eq(properties.id, id));
+  const db = getDb();
+  // Delete children explicitly: SQLite only enforces ON DELETE CASCADE when
+  // foreign keys are enabled on the connection.
+  await db.delete(conflicts).where(eq(conflicts.propertyId, id));
+  await db.delete(events).where(eq(events.propertyId, id));
+  await db.delete(syncLogs).where(eq(syncLogs.propertyId, id));
+  await db.delete(properties).where(eq(properties.id, id));
   revalidatePath("/");
   redirect("/");
 }

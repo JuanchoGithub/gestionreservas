@@ -9,7 +9,7 @@ It polls both feeds every 5 minutes, removes the blocks each platform mirrored f
 - **Checkout-day safe** — blocks use `[check-in, check-out)`; the checkout day stays bookable.
 - **Instant alerts** — new reservations, double bookings, cancellations, feed failures (Telegram, plus structured logs).
 - **Real dashboard** — colour-coded calendar, manual blocks, feed health, sync history, token rotation, echo review.
-- **Cheap to run** — Vercel + any Postgres, or a €4 VPS with the embedded database.
+- **Cheap to run** — Vercel + Turso free tier, or a €4 VPS with a local SQLite file.
 
 ---
 
@@ -76,7 +76,7 @@ npm run dev
 
 The fixtures include a genuine Airbnb booking that Booking.com mirrors, a genuine Booking.com booking that Airbnb mirrors, and a second Booking reservation.
 
-> The embedded database (PGlite) is a single process: stop the dev server before running `npm run seed`, `npm run sync`, or `npm run db:setup`.
+> The local database is a SQLite file (`local.db`), created by `npm run db:setup` and ignored by git.
 
 ---
 
@@ -86,11 +86,12 @@ All variables are optional locally; required ones fail loudly in production.
 
 | Variable | Purpose |
 | --- | --- |
-| `DATABASE_URL` | Postgres connection string (use the **pooled** URL on serverless). Empty = embedded database. |
-| `ALLOW_EMBEDDED_DB` | `true` allows the embedded database in a production build. Single VPS only. |
+| `TURSO_DATABASE_URL` | `libsql://…` URL of the Turso database. Empty = local SQLite file. |
+| `TURSO_AUTH_TOKEN` | Turso database token (`turso db tokens create <db>`). |
+| `ALLOW_EMBEDDED_DB` | `true` allows the local SQLite file in a production build. Single VPS only. |
 | `ADMIN_PASSWORD` | Dashboard password. |
 | `AUTH_SECRET` | Signs session cookies. `openssl rand -base64 32`. |
-| `CRON_SECRET` | Bearer token for `/api/cron/sync`. Vercel sends it automatically. |
+| `CRON_SECRET` | Bearer token for `/api/cron/sync`. Actions or Vercel Cron send it automatically. |
 | `ICS_DOMAIN` | Domain embedded in published UIDs. **Never change it after importing** or platforms see new events. |
 | `APP_URL` | Public origin, used in notifications and as URL fallback. |
 | `CANCEL_AFTER_MISSES` | Successful syncs without the event before cancelling (default `2`). |
@@ -102,13 +103,13 @@ All variables are optional locally; required ones fail loudly in production.
 
 ## Deploy
 
-### Vercel + Postgres (recommended)
+### Vercel + Turso (recommended)
 
-1. Create a database (Neon, Supabase, Vercel Postgres) and copy its **pooled** connection string.
-2. Import the repo into Vercel and set the environment variables above.
+1. Create a database at [dashboard.turso.tech](https://dashboard.turso.tech) (or `turso db create gestionreservas`) and create a token for it (`turso db tokens create gestionreservas`). Keep the `libsql://` URL and the token.
+2. Import the repo into Vercel and set the environment variables above, including `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
 3. Apply migrations from your machine:
    ```bash
-   DATABASE_URL="postgres://…" npm run db:setup
+   TURSO_DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npm run db:setup
    ```
 4. Deploy with `vercel --prod` or the Git integration.
 5. Trigger the sync every 5 minutes. Hobby accounts cannot use Vercel Cron for that interval, so this repo ships with a GitHub Actions schedule (`.github/workflows/sync.yml`). Add `APP_URL` and `CRON_SECRET` as repository secrets and enable Actions. On Pro you can instead add a `crons` entry to `vercel.json`; Vercel injects `Authorization: Bearer $CRON_SECRET` for its own crons.
@@ -121,8 +122,8 @@ All variables are optional locally; required ones fail loudly in production.
 ```bash
 npm ci
 npm run build
-DATABASE_URL= ALLOW_EMBEDDED_DB=true npm run db:setup
-DATABASE_URL= ALLOW_EMBEDDED_DB=true npm start      # keep it alive with systemd/pm2
+ALLOW_EMBEDDED_DB=true npm run db:setup
+ALLOW_EMBEDDED_DB=true npm start      # keep it alive with systemd/pm2
 ```
 
 Trigger the sync over HTTP so only one process touches the database:
@@ -194,7 +195,7 @@ You get alerts for: new reservations, double bookings, dates reopened by a cance
 ## Development
 
 ```bash
-npm test           # unit + end-to-end sync tests (embedded Postgres, no services)
+npm test           # unit + end-to-end sync tests (in-memory libSQL, no services)
 npm run typecheck
 npm run build
 npm run db:generate  # after editing src/lib/db/schema.ts

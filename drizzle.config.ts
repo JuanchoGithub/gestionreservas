@@ -1,28 +1,17 @@
 import { defineConfig } from "drizzle-kit";
 
-const url = process.env.DATABASE_URL?.trim();
+const url = process.env.TURSO_DATABASE_URL?.trim() || "file:local.db";
+const authToken = process.env.TURSO_AUTH_TOKEN?.trim() || undefined;
 
 /**
- * Without DATABASE_URL, drizzle-kit targets the embedded PGlite directory used
- * by local dev, so migrations can be generated and applied with no services.
+ * Turso/libSQL for both remote production and the local SQLite file, so the
+ * same migrations apply everywhere and no service is needed for development.
  */
-export default defineConfig(
-  url
-    ? {
-        dialect: "postgresql",
-        schema: "./src/lib/db/schema.ts",
-        out: "./drizzle",
-        dbCredentials: { url },
-        strict: false,
-        verbose: true,
-      }
-    : {
-        dialect: "postgresql",
-        driver: "pglite",
-        schema: "./src/lib/db/schema.ts",
-        out: "./drizzle",
-        dbCredentials: { url: process.env.PGLITE_PATH ?? "./.pglite" },
-        strict: false,
-        verbose: true,
-      },
-);
+export default defineConfig({
+  dialect: "turso",
+  schema: "./src/lib/db/schema.ts",
+  out: "./drizzle",
+  dbCredentials: { url, authToken },
+  strict: false,
+  verbose: true,
+});
