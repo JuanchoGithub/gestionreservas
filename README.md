@@ -110,10 +110,11 @@ All variables are optional locally; required ones fail loudly in production.
    ```bash
    DATABASE_URL="postgres://…" npm run db:setup
    ```
-4. Deploy. `vercel.json` registers `GET /api/cron/sync` every 5 minutes; Vercel adds `Authorization: Bearer $CRON_SECRET` automatically when that variable exists.
-5. Add a property and paste the two feed URLs into the platforms.
+4. Deploy with `vercel --prod` or the Git integration.
+5. Trigger the sync every 5 minutes. Hobby accounts cannot use Vercel Cron for that interval, so this repo ships with a GitHub Actions schedule (`.github/workflows/sync.yml`). Add `APP_URL` and `CRON_SECRET` as repository secrets and enable Actions. On Pro you can instead add a `crons` entry to `vercel.json`; Vercel injects `Authorization: Bearer $CRON_SECRET` for its own crons.
+6. Add a property and paste the two feed URLs into the platforms.
 
-> **Vercel Hobby cannot run 5-minute crons.** Either upgrade to Pro, or delete the `crons` entry from `vercel.json` and trigger the endpoint from the included GitHub Actions workflow (`.github/workflows/sync.yml` — uncomment the schedule and add `APP_URL` + `CRON_SECRET` secrets), or from an external cron service such as cron-job.org (free, 5-minute interval).
+> GitHub throttles scheduled workflows to roughly every 5 minutes and disables them after ~60 days of repository inactivity. An external scheduler such as cron-job.org (free, 5-minute interval) can call the same endpoint.
 
 ### Single VPS (no external database)
 

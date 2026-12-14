@@ -1,12 +1,12 @@
 name: Availability sync
 
-# Free alternative to Vercel Cron (which needs a Pro plan for 5-minute runs).
+# Vercel Hobby cannot run 5-minute crons, so the sync is triggered from here.
 # GitHub throttles schedules to roughly every 5 minutes and may delay them under
-# load. Add APP_URL and CRON_SECRET as repository secrets, then uncomment the
-# schedule below (GitHub disables schedules after ~60 days of repo inactivity).
+# load; it also disables schedules after ~60 days of repository inactivity.
+# Requires the APP_URL and CRON_SECRET repository secrets.
 on:
-  # schedule:
-  #   - cron: "*/5 * * * *"
+  schedule:
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 concurrency:
