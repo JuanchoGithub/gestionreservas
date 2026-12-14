@@ -29,7 +29,7 @@ export async function GET(
   if (ifNoneMatch && ifNoneMatch.split(",").some((value) => value.trim() === rendered.etag)) {
     return new Response(null, {
       status: 304,
-      headers: { etag: rendered.etag, "cache-control": "public, max-age=60, s-maxage=60" },
+      headers: { etag: rendered.etag, "cache-control": "no-store" },
     });
   }
 
@@ -38,7 +38,8 @@ export async function GET(
     headers: {
       "content-type": "text/calendar; charset=utf-8",
       "content-disposition": `inline; filename="${platform}-availability.ics"`,
-      "cache-control": "public, max-age=60, s-maxage=60, stale-while-revalidate=300",
+      // Never let an edge cache keep serving a rotated or deleted token.
+      "cache-control": "no-store",
       etag: rendered.etag,
       "x-robots-tag": "noindex, nofollow",
     },

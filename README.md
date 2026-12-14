@@ -172,7 +172,7 @@ You get alerts for: new reservations, double bookings, dates reopened by a cance
 
 | Endpoint | Auth | Notes |
 | --- | --- | --- |
-| `GET /api/ical/<token>/<airbnb\|booking>.ics` | secret URL | `text/calendar`, ETag/304, 60 s cache, `noindex`. |
+| `GET /api/ical/<token>/<airbnb\|booking>.ics` | secret URL | `text/calendar`, ETag/304, `no-store` (rotation is immediate), `noindex`. |
 | `GET\|POST /api/cron/sync` | `Authorization: Bearer $CRON_SECRET` (or `?secret=`) | Returns the run summary JSON. Overlapping runs are skipped atomically. |
 | `GET /api/health` | public | Database check, last run status and staleness (>30 min). |
 
