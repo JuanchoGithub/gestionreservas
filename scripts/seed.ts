@@ -13,7 +13,7 @@ import { randomBytes } from "node:crypto";
 async function main() {
   const db = getDb();
   const positional = process.argv.slice(2).filter((arg) => !arg.startsWith("-"));
-  const name = positional[0] ?? "Demo apartment";
+  const name = positional[0] ?? "Depto de demostración";
   const useFixtures = process.argv.includes("--fixtures");
 
   const [created] = await db
@@ -28,11 +28,15 @@ async function main() {
     .returning();
 
   const base = getConfig().appUrl;
-  console.log(`Created property ${created.name} (${created.id})`);
-  console.log(`Dashboard:  ${base}/properties/${created.id}`);
-  console.log(`For Airbnb: ${base}/api/ical/${created.feedToken}/airbnb.ics`);
-  console.log(`For Booking: ${base}/api/ical/${created.feedToken}/booking.ics`);
-  if (useFixtures) console.log("Upstream URLs point at http://localhost:4010 (run `npm run feed-server`).");
+  console.log(`Propiedad creada: ${created.name} (${created.id})`);
+  console.log(`Panel:         ${base}/properties/${created.id}`);
+  console.log(`Para Airbnb:   ${base}/api/ical/${created.feedToken}/airbnb.ics`);
+  console.log(`Para Booking:  ${base}/api/ical/${created.feedToken}/booking.ics`);
+  if (useFixtures) {
+    console.log(
+      "Las URLs de origen apuntan a http://localhost:4010 (ejecutá `npm run feed-server`).",
+    );
+  }
 
   await closeDb();
 }

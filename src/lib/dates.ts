@@ -7,6 +7,8 @@
  * the 10th, 11th and 12th, leaving the 13th free for a new check-in.
  */
 
+import { APP_LOCALE } from "@/lib/i18n";
+
 export type ISODate = string;
 
 const DAY_MS = 86_400_000;
@@ -20,7 +22,7 @@ export function isValidISODate(value: unknown): value is ISODate {
 
 export function isValidTimeZone(tz: string): boolean {
   try {
-    new Intl.DateTimeFormat("en-US", { timeZone: tz });
+    new Intl.DateTimeFormat(APP_LOCALE, { timeZone: tz });
     return true;
   } catch {
     return false;
@@ -141,22 +143,23 @@ export function parseMonthParam(
 }
 
 const MONTHS = [
-  "January", "February", "March", "April", "May", "June",
-  "July", "August", "September", "October", "November", "December",
+  "enero", "febrero", "marzo", "abril", "mayo", "junio",
+  "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre",
 ];
 
 export function monthLabel(year: number, month: number): string {
-  return `${MONTHS[month - 1]} ${year}`;
+  const monthName = MONTHS[month - 1];
+  return `${monthName.charAt(0).toUpperCase()}${monthName.slice(1)} de ${year}`;
 }
 
-const MONTHS_SHORT = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MONTHS_SHORT = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
 
 export function formatDateShort(iso: ISODate): string {
   return `${Number(iso.slice(8, 10))} ${MONTHS_SHORT[Number(iso.slice(5, 7)) - 1]}`;
 }
 
 export function formatDateLong(iso: ISODate): string {
-  return `${Number(iso.slice(8, 10))} ${MONTHS[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+  return `${Number(iso.slice(8, 10))} de ${MONTHS[Number(iso.slice(5, 7)) - 1]} de ${iso.slice(0, 4)}`;
 }
 
 export function formatRange(start: ISODate, end: ISODate): string {
@@ -169,10 +172,10 @@ export function formatRange(start: ISODate, end: ISODate): string {
 }
 
 export function formatTimestamp(value: Date | string | null | undefined): string {
-  if (!value) return "never";
+  if (!value) return "nunca";
   const date = typeof value === "string" ? new Date(value) : value;
-  if (Number.isNaN(date.getTime())) return "never";
-  return new Intl.DateTimeFormat("en-GB", {
+  if (Number.isNaN(date.getTime())) return "nunca";
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     dateStyle: "medium",
     timeStyle: "short",
     timeZone: "UTC",
@@ -180,11 +183,11 @@ export function formatTimestamp(value: Date | string | null | undefined): string
 }
 
 export function relativeTime(value: Date | string | null | undefined, now: Date = new Date()): string {
-  if (!value) return "never";
+  if (!value) return "nunca";
   const date = typeof value === "string" ? new Date(value) : value;
   const seconds = Math.round((date.getTime() - now.getTime()) / 1000);
   const abs = Math.abs(seconds);
-  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const rtf = new Intl.RelativeTimeFormat(APP_LOCALE, { numeric: "auto" });
   if (abs < 60) return rtf.format(seconds, "second");
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), "minute");
   if (abs < 86_400) return rtf.format(Math.round(seconds / 3600), "hour");

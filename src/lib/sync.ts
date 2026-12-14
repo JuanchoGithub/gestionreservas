@@ -51,7 +51,7 @@ export interface RunSummary {
 const SOURCE_LABEL: Record<FeedSource | "manual", string> = {
   airbnb: "Airbnb",
   booking: "Booking.com",
-  manual: "manual block",
+  manual: "bloqueo manual",
 };
 
 function sourceUrl(property: Property, source: FeedSource): string | null {
@@ -145,11 +145,11 @@ async function syncSource(
       await notify({
         severity: "error",
         key: `fail:${property.id}:${source}:${failures}`,
-        title: `Sync failing · ${SOURCE_LABEL[source]} · ${property.name}`,
+        title: `Sincronización con errores · ${SOURCE_LABEL[source]} · ${property.name}`,
         lines: [
-          `${failures} consecutive failures.`,
+          `${failures} fallos consecutivos.`,
           message,
-          "Existing blocks are kept; nothing was reopened.",
+          "Se conservaron los bloqueos existentes; no se liberó ninguna fecha.",
         ],
         url: `${appUrl}/properties/${property.id}`,
       });
@@ -257,11 +257,13 @@ async function syncSource(
       cancelled++;
       await notify({
         severity: "warning",
-        title: `Dates reopened · ${property.name}`,
+        title: `Fechas liberadas · ${property.name}`,
         lines: [
-          `${SOURCE_LABEL[source]} event ${formatRange(row.startDate, row.endDate)} is gone from the upstream feed.`,
-          explicit ? "The reservation was cancelled upstream." : `Missing in ${missed} consecutive syncs.`,
-          "The dates are now offered to both platforms.",
+          `El evento de ${SOURCE_LABEL[source]} (${formatRange(row.startDate, row.endDate)}) ya no aparece en el feed de origen.`,
+          explicit
+            ? "La reserva fue cancelada en el origen."
+            : `Faltó en ${missed} sincronizaciones consecutivas.`,
+          "Las fechas ya están disponibles en ambas plataformas.",
         ],
         url: `${appUrl}/properties/${property.id}`,
       });
@@ -275,8 +277,12 @@ async function syncSource(
     await notify({
       severity: "info",
       key: `recover:${property.id}:${source}`,
-      title: `Sync recovered · ${SOURCE_LABEL[source]} · ${property.name}`,
-      lines: [`Feed is readable again after ${previousFailures} failed attempt(s).`],
+      title: `Sincronización recuperada · ${SOURCE_LABEL[source]} · ${property.name}`,
+      lines: [
+        `El feed vuelve a ser legible después de ${previousFailures} ${
+          previousFailures === 1 ? "intento fallido" : "intentos fallidos"
+        }.`,
+      ],
       url: `${appUrl}/properties/${property.id}`,
     });
   }
@@ -483,12 +489,12 @@ async function detectConflicts(property: Property): Promise<ConflictSummary> {
       await notify({
         severity: "error",
         key: `conflict:${airbnbEvent.id}:${bookingEvent.id}`,
-        title: `Double booking · ${property.name}`,
+        title: `Doble reserva · ${property.name}`,
         lines: [
           `Airbnb: ${formatRange(airbnbEvent.startDate, airbnbEvent.endDate)}`,
           `Booking.com: ${formatRange(bookingEvent.startDate, bookingEvent.endDate)}`,
-          `Overlapping nights: ${formatDateLong(overlapStart)} → ${formatDateLong(overlapEnd)}`,
-          "Both reservations must be honoured. Contact the guest who booked last.",
+          `Noches superpuestas: ${formatDateLong(overlapStart)} → ${formatDateLong(overlapEnd)}`,
+          "Ambas reservas deben respetarse. Contactá al huésped que reservó más tarde.",
         ],
         url: `${appUrl}/properties/${property.id}`,
       });
@@ -525,7 +531,7 @@ export async function syncProperty(property: Property): Promise<PropertySyncResu
         newEvents: 0,
         cancelled: 0,
         skippedRecurring: 0,
-        error: "No import URL configured",
+        error: "No se configuró una URL de importación",
       });
       continue;
     }
@@ -547,11 +553,13 @@ export async function syncProperty(property: Property): Promise<PropertySyncResu
       await notify({
         severity: "info",
         key: `new:${row.id}`,
-        title: `New ${SOURCE_LABEL[row.source]} reservation · ${property.name}`,
+        title: `Nueva reserva de ${SOURCE_LABEL[row.source]} · ${property.name}`,
         lines: [
           `${formatDateLong(row.startDate)} → ${formatDateLong(row.endDate)}`,
-          `${nights(row.startDate, row.endDate)} night(s)`,
-          "Already published to the other platform's feed; it is picked up on that platform's next refresh.",
+          `${nights(row.startDate, row.endDate)} ${
+            nights(row.startDate, row.endDate) === 1 ? "noche" : "noches"
+          }`,
+          "Ya se publicó en el feed de la otra plataforma; aparecerá en su próxima actualización.",
         ],
         url: `${appUrl}/properties/${property.id}`,
       });
@@ -643,7 +651,7 @@ export async function runSync(): Promise<RunSummary> {
           };
           await notify({
             severity: "error",
-            title: `Sync crashed · ${property.name}`,
+            title: `Error en la sincronización · ${property.name}`,
             lines: [message],
             url: `${appUrl}/properties/${property.id}`,
           });

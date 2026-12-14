@@ -21,20 +21,20 @@ export default async function DashboardLayout({ children }: { children: React.Re
               GR
             </span>
             <span className="text-sm font-semibold tracking-tight text-stone-900">GestionReservas</span>
-            <span className="hidden text-xs text-stone-400 sm:inline">availability sync</span>
+            <span className="hidden text-xs text-stone-400 sm:inline">sincronización de disponibilidad</span>
           </Link>
 
           <div className="flex items-center gap-4">
             <span
               className="hidden items-center gap-1.5 text-xs text-stone-500 sm:inline-flex"
-              title={run ? `Last sync ${relativeTime(run.startedAt)}` : "No sync has run yet"}
+              title={run ? `Última sincronización: ${relativeTime(run.startedAt)}` : "Todavía no se sincronizó"}
             >
               <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
-              {run ? `Synced ${relativeTime(run.startedAt)}` : "Not synced yet"}
+              {run ? `Última sincronización: ${relativeTime(run.startedAt)}` : "Todavía no se sincronizó"}
             </span>
             <form action={logoutAction}>
               <button type="submit" className="btn-ghost px-2.5 py-1.5 text-xs">
-                Sign out
+                Cerrar sesión
               </button>
             </form>
           </div>

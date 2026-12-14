@@ -131,10 +131,10 @@ describe("end-to-end sync", () => {
     // vice versa: each feed only carries the other platform's native bookings.
     const forBooking = (await renderPropertyFeed(property, "booking")).body;
     const forAirbnb = (await renderPropertyFeed(property, "airbnb")).body;
-    expect(forBooking).toContain("SUMMARY:Booked (Airbnb)");
-    expect(forBooking).not.toContain("SUMMARY:Booked (Booking.com)");
-    expect(forAirbnb).toContain("SUMMARY:Booked (Booking.com)");
-    expect(forAirbnb).not.toContain("SUMMARY:Booked (Airbnb)");
+    expect(forBooking).toContain("SUMMARY:Reservado (Airbnb)");
+    expect(forBooking).not.toContain("SUMMARY:Reservado (Booking.com)");
+    expect(forAirbnb).toContain("SUMMARY:Reservado (Booking.com)");
+    expect(forAirbnb).not.toContain("SUMMARY:Reservado (Airbnb)");
     expect((forBooking.match(/BEGIN:VEVENT/g) ?? []).length).toBe(1);
     expect((forAirbnb.match(/BEGIN:VEVENT/g) ?? []).length).toBe(1);
   });
@@ -152,8 +152,8 @@ describe("end-to-end sync", () => {
 
     const forAirbnb = (await renderPropertyFeed(property, "airbnb")).body;
     const forBooking = (await renderPropertyFeed(property, "booking")).body;
-    expect(forAirbnb).toContain("SUMMARY:Blocked (host)");
-    expect(forBooking).toContain("SUMMARY:Blocked (host)");
+    expect(forAirbnb).toContain("SUMMARY:Bloqueado (anfitrión)");
+    expect(forBooking).toContain("SUMMARY:Bloqueado (anfitrión)");
   });
 
   it("detects overlaps between native bookings and keeps the feeds intact", async () => {

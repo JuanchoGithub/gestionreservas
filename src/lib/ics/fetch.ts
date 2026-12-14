@@ -38,25 +38,25 @@ async function assertAllowedUrl(rawUrl: string): Promise<URL> {
   try {
     url = new URL(rawUrl);
   } catch {
-    throw new FeedError("Feed URL is not a valid URL");
+    throw new FeedError("La URL del feed no es válida");
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") {
-    throw new FeedError("Feed URL must use http or https");
+    throw new FeedError("La URL del feed debe usar http o https");
   }
   if (getConfig().allowPrivateFeedHosts) return url;
 
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   if (hostname === "localhost" || hostname.endsWith(".localhost")) {
-    throw new FeedError("Feed URL points at localhost, which is not allowed in production");
+    throw new FeedError("La URL del feed apunta a localhost, algo no permitido en producción");
   }
   try {
     const resolved = await lookup(hostname, { all: true });
     if (resolved.some((entry) => isPrivateAddress(entry.address))) {
-      throw new FeedError("Feed URL resolves to a private address, which is not allowed");
+      throw new FeedError("La URL del feed resuelve a una dirección privada, algo no permitido");
     }
   } catch (error) {
     if (error instanceof FeedError) throw error;
-    throw new FeedError(`Could not resolve feed host ${hostname}`, true);
+    throw new FeedError(`No se pudo resolver el host del feed ${hostname}`, true);
   }
   return url;
 }
@@ -89,15 +89,15 @@ export async function fetchIcs(rawUrl: string, options: FetchOptions = {}): Prom
 
       if (!response.ok) {
         const retryable = response.status === 429 || response.status >= 500;
-        throw new FeedError(`Upstream returned HTTP ${response.status}`, retryable);
+        throw new FeedError(`El origen devolvió HTTP ${response.status}`, retryable);
       }
 
       const contentType = response.headers.get("content-type") ?? "unknown";
       const body = await response.text();
-      if (body.length > maxBytes) throw new FeedError("Feed response is too large");
+      if (body.length > maxBytes) throw new FeedError("La respuesta del feed es demasiado grande");
       if (!looksLikeIcs(body)) {
         throw new FeedError(
-          `Response is not an iCalendar feed (content-type: ${contentType}, ${body.length} bytes)`,
+          `La respuesta no es un feed iCalendar (content-type: ${contentType}, ${body.length} bytes)`,
         );
       }
       return body;
@@ -107,8 +107,8 @@ export async function fetchIcs(rawUrl: string, options: FetchOptions = {}): Prom
           ? error
           : new FeedError(
               error instanceof Error && error.name === "TimeoutError"
-                ? `Feed request timed out after ${timeoutMs}ms`
-                : `Feed request failed: ${error instanceof Error ? error.message : String(error)}`,
+                ? `La solicitud del feed agotó el tiempo de espera después de ${timeoutMs} ms`
+                : `La solicitud del feed falló: ${error instanceof Error ? error.message : String(error)}`,
               true,
             );
       lastError = feedError;
@@ -117,5 +117,5 @@ export async function fetchIcs(rawUrl: string, options: FetchOptions = {}): Prom
     }
   }
 
-  throw lastError ?? new FeedError("Feed request failed");
+  throw lastError ?? new FeedError("La solicitud del feed falló");
 }

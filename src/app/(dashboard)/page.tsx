@@ -10,7 +10,14 @@ function timezoneOptions(): string[] {
   try {
     return ["UTC", ...Intl.supportedValuesOf("timeZone")];
   } catch {
-    return ["UTC", "Europe/Madrid", "Europe/London", "America/New_York", "America/Los_Angeles"];
+    return [
+      "UTC",
+      "America/Argentina/Buenos_Aires",
+      "America/Mexico_City",
+      "America/Bogota",
+      "America/Santiago",
+      "Europe/Madrid",
+    ];
   }
 }
 
@@ -20,22 +27,22 @@ function NewPropertyForm({ compact = false }: { compact?: boolean }) {
       <div className={compact ? "space-y-4" : "grid gap-4 sm:grid-cols-2"}>
         <div>
           <label className="label" htmlFor="name">
-            Property name
+            Nombre de la propiedad
           </label>
-          <input id="name" name="name" required className="input" placeholder="Flat 2 · Malasaña" />
+          <input id="name" name="name" required className="input" placeholder="Depto 2 · Palermo" />
         </div>
         <div>
           <label className="label" htmlFor="timezone">
-            Timezone
+            Zona horaria
           </label>
           <input
             id="timezone"
             name="timezone"
             required
-            defaultValue="Europe/Madrid"
+            defaultValue="America/Argentina/Buenos_Aires"
             list="timezones"
             className="input"
-            placeholder="Europe/Madrid"
+            placeholder="America/Argentina/Buenos_Aires"
           />
           <datalist id="timezones">
             {timezoneOptions().map((zone) => (
@@ -47,7 +54,8 @@ function NewPropertyForm({ compact = false }: { compact?: boolean }) {
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="airbnbImportUrl">
-            Airbnb import URL <span className="font-normal text-stone-400">(optional now)</span>
+            URL de importación de Airbnb{" "}
+            <span className="font-normal text-stone-400">(opcional por ahora)</span>
           </label>
           <input
             id="airbnbImportUrl"
@@ -59,7 +67,8 @@ function NewPropertyForm({ compact = false }: { compact?: boolean }) {
         </div>
         <div>
           <label className="label" htmlFor="bookingImportUrl">
-            Booking.com import URL <span className="font-normal text-stone-400">(optional now)</span>
+            URL de importación de Booking.com{" "}
+            <span className="font-normal text-stone-400">(opcional por ahora)</span>
           </label>
           <input
             id="bookingImportUrl"
@@ -72,9 +81,9 @@ function NewPropertyForm({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="flex items-center justify-between gap-4">
         <p className="text-xs text-stone-500">
-          You can add these later. The export feeds are generated immediately.
+          Podés agregar estas URLs más adelante. Los feeds de exportación se generan de inmediato.
         </p>
-        <SubmitButton pendingLabel="Creating…">Create property</SubmitButton>
+        <SubmitButton pendingLabel="Creando…">Crear propiedad</SubmitButton>
       </div>
     </form>
   );
@@ -98,14 +107,15 @@ export default async function DashboardPage({
     <div>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-stone-900">Properties</h1>
+          <h1 className="text-xl font-semibold tracking-tight text-stone-900">Propiedades</h1>
           <p className="mt-1 text-sm text-stone-500">
-            Each property polls both platforms every 5 minutes and publishes clean feeds back to them.
+            Cada propiedad consulta ambas plataformas cada 5 minutos y publica feeds actualizados en ellas.
           </p>
         </div>
         {overviews.length > 0 ? (
           <span className="text-xs text-stone-400">
-            {overviews.length} propert{overviews.length === 1 ? "y" : "ies"} connected
+            {overviews.length}{" "}
+            {overviews.length === 1 ? "propiedad conectada" : "propiedades conectadas"}
           </span>
         ) : null}
       </div>
@@ -120,13 +130,13 @@ export default async function DashboardPage({
         <div className="card mt-6 overflow-hidden">
           <div className="border-b border-stone-200 bg-gradient-to-br from-emerald-50/70 to-white px-6 py-8">
             <p className="text-[11px] font-semibold uppercase tracking-widest text-emerald-700">
-              Get started
+              Primeros pasos
             </p>
-            <h2 className="mt-2 text-lg font-semibold text-stone-900">Connect your first property</h2>
+            <h2 className="mt-2 text-lg font-semibold text-stone-900">Conectá tu primera propiedad</h2>
             <ol className="mt-3 space-y-1.5 text-sm text-stone-600">
-              <li>1. Paste the private iCal export URL from Airbnb and Booking.com.</li>
-              <li>2. Subscribe each platform to the matching feed this app generates.</li>
-              <li>3. Keep the dashboard open: conflicts and new bookings alert instantly.</li>
+              <li>1. Pegá la URL privada de exportación iCal de Airbnb y Booking.com.</li>
+              <li>2. Suscribí cada plataforma al feed correspondiente que aparece abajo.</li>
+              <li>3. Mantené el panel abierto: los conflictos y las nuevas reservas se notifican al instante.</li>
             </ol>
           </div>
           <div className="px-6 py-6">
@@ -147,7 +157,7 @@ export default async function DashboardPage({
                     <h2 className="truncate text-[15px] font-semibold text-stone-900">{property.name}</h2>
                     <p className="mt-0.5 text-xs text-stone-500">
                       {property.timezone}
-                      {property.isActive ? "" : " · paused"}
+                      {property.isActive ? "" : " · pausada"}
                     </p>
                   </div>
                   <span
@@ -157,7 +167,7 @@ export default async function DashboardPage({
                         : "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200"
                     }`}
                   >
-                    {occupiedToday ? "Occupied today" : "Free today"}
+                    {occupiedToday ? "Ocupada hoy" : "Libre hoy"}
                   </span>
                 </div>
 
@@ -176,12 +186,12 @@ export default async function DashboardPage({
                       <dd className="text-stone-500">
                         {health[source].consecutiveFailures > 0 ? (
                           <span className="text-rose-600">
-                            failing · {health[source].consecutiveFailures}×
+                            con errores · {health[source].consecutiveFailures}×
                           </span>
                         ) : health[source].lastSuccessAt ? (
-                          `synced ${relativeTime(health[source].lastSuccessAt)}`
+                          `sincronizado ${relativeTime(health[source].lastSuccessAt)}`
                         ) : (
-                          "no sync yet"
+                          "sin sincronizar"
                         )}
                       </dd>
                     </div>
@@ -193,9 +203,12 @@ export default async function DashboardPage({
                   <span className="text-stone-300">·</span>
                   <span>{counts.booking} Booking.com</span>
                   <span className="text-stone-300">·</span>
-                  <span>{counts.manual} host</span>
+                  <span>
+                    {counts.manual}{" "}
+                    {counts.manual === 1 ? "anfitrión" : "anfitriones"}
+                  </span>
                   <span className="ml-auto text-stone-400 group-hover:text-emerald-700">
-                    {upcoming} upcoming →
+                    {upcoming} próximas →
                   </span>
                 </div>
               </Link>
@@ -204,8 +217,8 @@ export default async function DashboardPage({
 
           <details className="group mt-6">
             <summary className="btn-secondary cursor-pointer list-none select-none">
-              <span className="group-open:hidden">＋ Add property</span>
-              <span className="hidden group-open:inline">Close</span>
+              <span className="group-open:hidden">＋ Agregar propiedad</span>
+              <span className="hidden group-open:inline">Cerrar</span>
             </summary>
             <div className="card mt-3 p-5">
               <NewPropertyForm compact />
@@ -215,7 +228,7 @@ export default async function DashboardPage({
       )}
 
       <p className="mt-8 text-center text-xs text-stone-400">
-        Feeds are public but unguessable. Never share them; rotate the token if a URL leaks.
+        Los feeds son públicos, pero sus URLs son imposibles de adivinar. No los compartas; rotá el token si se filtra una URL.
       </p>
     </div>
   );

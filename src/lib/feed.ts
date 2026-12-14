@@ -58,7 +58,7 @@ export async function renderPropertyFeed(
     .orderBy(events.startDate, events.id);
 
   const body = buildFeed({
-    name: `${property.name} — availability for ${platform === "airbnb" ? "Airbnb" : "Booking.com"}`,
+    name: `${property.name} — disponibilidad para ${platform === "airbnb" ? "Airbnb" : "Booking.com"}`,
     timezone: property.timezone,
     events: rows.map((row) => toFeedEvent(row, icsDomain)),
   });

@@ -27,7 +27,9 @@ function text(formData: FormData, key: string, max = 500): string {
 function optionalUrl(formData: FormData, key: string): string | null {
   const value = text(formData, key, 2000);
   if (!value) return null;
-  if (!/^https?:\/\//i.test(value)) throw new Error("Feed URLs must start with http:// or https://");
+  if (!/^https?:\/\//i.test(value)) {
+    throw new Error("Las URLs de los feeds deben empezar con http:// o https://");
+  }
   return value;
 }
 
@@ -66,8 +68,10 @@ export async function createPropertyAction(formData: FormData): Promise<void> {
 
   const name = text(formData, "name", 120);
   const timezone = text(formData, "timezone", 80);
-  if (!name) redirect("/?error=Settle+a+name+for+the+property");
-  if (!isValidTimeZone(timezone)) redirect("/?error=Choose+a+valid+IANA+timezone");
+  if (!name) redirect(`/?error=${encodeURIComponent("Indicá un nombre para la propiedad")}`);
+  if (!isValidTimeZone(timezone)) {
+    redirect(`/?error=${encodeURIComponent("Elegí una zona horaria IANA válida")}`);
+  }
 
   let airbnbImportUrl: string | null = null;
   let bookingImportUrl: string | null = null;
@@ -75,7 +79,7 @@ export async function createPropertyAction(formData: FormData): Promise<void> {
     airbnbImportUrl = optionalUrl(formData, "airbnbImportUrl");
     bookingImportUrl = optionalUrl(formData, "bookingImportUrl");
   } catch (error) {
-    redirect(`/?error=${encodeURIComponent(error instanceof Error ? error.message : "Invalid URL")}`);
+    redirect(`/?error=${encodeURIComponent(error instanceof Error ? error.message : "URL no válida")}`);
   }
 
   const db = getDb();
@@ -102,8 +106,10 @@ export async function updatePropertyAction(formData: FormData): Promise<void> {
   const timezone = text(formData, "timezone", 80);
   const back = `/properties/${id}`;
   if (!id) redirect("/");
-  if (!name) redirect(`${back}?error=Settle+a+name+for+the+property`);
-  if (!isValidTimeZone(timezone)) redirect(`${back}?error=Choose+a+valid+IANA+timezone`);
+  if (!name) redirect(`${back}?error=${encodeURIComponent("Indicá un nombre para la propiedad")}`);
+  if (!isValidTimeZone(timezone)) {
+    redirect(`${back}?error=${encodeURIComponent("Elegí una zona horaria IANA válida")}`);
+  }
 
   let airbnbImportUrl: string | null = null;
   let bookingImportUrl: string | null = null;
@@ -111,7 +117,7 @@ export async function updatePropertyAction(formData: FormData): Promise<void> {
     airbnbImportUrl = optionalUrl(formData, "airbnbImportUrl");
     bookingImportUrl = optionalUrl(formData, "bookingImportUrl");
   } catch (error) {
-    redirect(`${back}?error=${encodeURIComponent(error instanceof Error ? error.message : "Invalid URL")}`);
+    redirect(`${back}?error=${encodeURIComponent(error instanceof Error ? error.message : "URL no válida")}`);
   }
 
   const db = getDb();
@@ -165,14 +171,16 @@ export async function addManualBlockAction(formData: FormData): Promise<void> {
   const back = `/properties/${id}`;
   const startDate = text(formData, "startDate", 10);
   const endDate = text(formData, "endDate", 10);
-  const summary = text(formData, "summary", 160) || "Blocked by host";
+  const summary = text(formData, "summary", 160) || "Bloqueado por el anfitrión";
 
   if (!id) redirect("/");
   if (!isValidISODate(startDate) || !isValidISODate(endDate)) {
-    redirect(`${back}?error=Pick+a+valid+start+and+end+date`);
+    redirect(`${back}?error=${encodeURIComponent("Elegí una fecha de inicio y una de fin válidas")}`);
   }
   if (endDate <= startDate) {
-    redirect(`${back}?error=The+check-out+date+must+be+after+the+check-in+date`);
+    redirect(
+      `${back}?error=${encodeURIComponent("La fecha de egreso debe ser posterior a la de ingreso")}`,
+    );
   }
 
   await getDb().insert(events).values({
@@ -238,6 +246,11 @@ export async function resetEchoOverrideAction(formData: FormData): Promise<void>
   redirect(`/properties/${propertyId}?echo=1`);
 }
 
+const SOURCE_LABEL: Record<string, string> = {
+  airbnb: "Airbnb",
+  booking: "Booking.com",
+};
+
 export async function syncNowAction(formData: FormData): Promise<void> {
   await requireAuth();
   const id = text(formData, "id", 64);
@@ -247,13 +260,16 @@ export async function syncNowAction(formData: FormData): Promise<void> {
   revalidatePath("/");
   revalidatePath(`/properties/${id}`);
 
-  if (!result) redirect("/?error=Property+not+found");
+  if (!result) redirect(`/?error=${encodeURIComponent("No se encontró la propiedad")}`);
 
   const errors = result.sources.filter((source) => source.status === "error");
   if (errors.length > 0) {
     redirect(
       `/properties/${id}?error=${encodeURIComponent(
-        errors.map((source) => `${source.source}: ${source.error}`).join(" · ").slice(0, 300),
+        errors
+          .map((source) => `${SOURCE_LABEL[source.source] ?? source.source}: ${source.error}`)
+          .join(" · ")
+          .slice(0, 300),
       )}`,
     );
   }

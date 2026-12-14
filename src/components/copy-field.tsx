@@ -23,12 +23,12 @@ export function CopyField({ value, hint }: { value: string; hint?: string }) {
         <input
           readOnly
           value={value}
-          aria-label="Feed URL"
+          aria-label="URL del feed"
           onFocus={(event) => event.currentTarget.select()}
           className="input font-mono text-[12px]"
         />
         <button type="button" onClick={copy} className="btn-secondary shrink-0">
-          {copied ? "Copied" : failed ? "Select" : "Copy"}
+          {copied ? "Copiado" : failed ? "Seleccionar" : "Copiar"}
         </button>
       </div>
       {hint ? <p className="mt-1.5 text-xs text-stone-500">{hint}</p> : null}

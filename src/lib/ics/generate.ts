@@ -65,9 +65,9 @@ function utcStamp(date: Date): string {
 }
 
 const SUMMARY_BY_KIND = {
-  booking: "Booked (Booking.com)",
-  airbnb: "Booked (Airbnb)",
-  manual: "Blocked (host)",
+  booking: "Reservado (Booking.com)",
+  airbnb: "Reservado (Airbnb)",
+  manual: "Bloqueado (anfitrión)",
 } as const;
 
 export function feedSummary(source: keyof typeof SUMMARY_BY_KIND): string {
@@ -79,7 +79,7 @@ export function buildFeed(options: FeedOptions): string {
   const lines: string[] = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//GestionReservas//Availability Sync//EN",
+    "PRODID:-//GestionReservas//Sincronización de disponibilidad//ES",
     "CALSCALE:GREGORIAN",
     `METHOD:${method}`,
     `X-WR-CALNAME:${escapeText(name)}`,

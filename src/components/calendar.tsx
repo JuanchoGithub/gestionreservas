@@ -15,7 +15,7 @@ const SOURCE_STYLE: Record<EventRow["source"], { bar: string; dot: string; label
   manual: {
     bar: "bg-amber-50 text-amber-900 ring-1 ring-amber-200/80 border-l-2 border-amber-400",
     dot: "bg-amber-500",
-    label: "Host block",
+    label: "Bloqueo del anfitrión",
   },
 };
 
@@ -63,7 +63,7 @@ function buildWeekSegments(events: EventRow[], weekStart: ISODate): { segments: 
       title: `${style.label} · ${formatRange(event.startDate, event.endDate)} (${nights(
         event.startDate,
         event.endDate,
-      )} night${nights(event.startDate, event.endDate) === 1 ? "" : "s"})${event.summary ? ` · ${event.summary}` : ""}`,
+      )} ${nights(event.startDate, event.endDate) === 1 ? "noche" : "noches"})${event.summary ? ` · ${event.summary}` : ""}`,
       style: style.bar,
     };
   });
@@ -71,7 +71,7 @@ function buildWeekSegments(events: EventRow[], weekStart: ISODate): { segments: 
   return { segments, lanes: laneRanges.length };
 }
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"];
 
 export function Calendar({
   weeks,
@@ -160,7 +160,9 @@ export function Calendar({
             {SOURCE_STYLE[source].label}
           </span>
         ))}
-        <span className="ml-auto text-stone-400">Bars span check-in → check-out (last night blocked)</span>
+        <span className="ml-auto text-stone-400">
+          Las barras abarcan del ingreso al egreso (la última noche queda bloqueada)
+        </span>
       </div>
     </div>
   );

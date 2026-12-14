@@ -23,7 +23,7 @@ export function SubmitButton({
         if (confirm && !window.confirm(confirm)) event.preventDefault();
       }}
     >
-      {pending ? (pendingLabel ?? "Working…") : children}
+      {pending ? (pendingLabel ?? "Procesando…") : children}
     </button>
   );
 }

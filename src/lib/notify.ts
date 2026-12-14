@@ -13,7 +13,7 @@ export interface Alert {
 
 const SEVERITY_LABEL: Record<AlertSeverity, string> = {
   info: "INFO",
-  warning: "WARNING",
+  warning: "ADVERTENCIA",
   error: "ERROR",
 };
 
@@ -42,7 +42,7 @@ export async function notify(alert: Alert): Promise<void> {
   const text = [
     `<b>${escapeHtml(SEVERITY_LABEL[alert.severity])} · ${escapeHtml(alert.title)}</b>`,
     ...(alert.lines ?? []).map(escapeHtml),
-    ...(alert.url ? [`<a href="${escapeHtml(alert.url)}">Open dashboard</a>`] : []),
+    ...(alert.url ? [`<a href="${escapeHtml(alert.url)}">Abrir panel</a>`] : []),
   ].join("\n");
 
   try {

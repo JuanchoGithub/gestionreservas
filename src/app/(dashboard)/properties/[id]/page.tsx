@@ -41,11 +41,11 @@ import { getBaseUrl } from "@/lib/url";
 export const dynamic = "force-dynamic";
 
 const ECHO_REASON_LABEL: Record<string, string> = {
-  "uid-marker": "our UID came back",
-  "text-marker": "our description marker came back",
-  "platform-summary": "platform name in the summary",
-  "unavailable-block": "mirrors an existing block",
-  "manual-override": "reviewed by you",
+  "uid-marker": "volvió nuestro UID",
+  "text-marker": "volvió nuestro marcador de descripción",
+  "platform-summary": "la plataforma aparece en el resumen",
+  "unavailable-block": "refleja un bloqueo existente",
+  "manual-override": "revisado por vos",
 };
 
 const STATUS_STYLE: Record<string, string> = {
@@ -54,11 +54,24 @@ const STATUS_STYLE: Record<string, string> = {
   skipped: "bg-stone-100 text-stone-600 ring-1 ring-stone-200",
 };
 
+const STATUS_LABEL: Record<string, string> = {
+  success: "correcta",
+  error: "con error",
+  skipped: "omitida",
+};
+
 function timezoneOptions(): string[] {
   try {
     return ["UTC", ...Intl.supportedValuesOf("timeZone")];
   } catch {
-    return ["UTC", "Europe/Madrid", "Europe/London", "America/New_York", "America/Los_Angeles"];
+    return [
+      "UTC",
+      "America/Argentina/Buenos_Aires",
+      "America/Mexico_City",
+      "America/Bogota",
+      "America/Santiago",
+      "Europe/Madrid",
+    ];
   }
 }
 
@@ -106,17 +119,40 @@ export default async function PropertyPage({
   const forBooking = `${baseUrl}/api/ical/${property.feedToken}/booking.ics`;
 
   const notices: Notice[] = [];
-  if (query.created) notices.push({ tone: "success", text: "Property created. Subscribe each platform to its feed below." });
-  if (query.saved) notices.push({ tone: "success", text: "Settings saved." });
-  if (query.rotated) notices.push({ tone: "info", text: "Feed token rotated. Update the URLs in both platforms now — the old ones return 404." });
-  if (query.blocked) notices.push({ tone: "success", text: "Manual block added. It is already in both feeds." });
-  if (query.removed) notices.push({ tone: "info", text: "Manual block removed." });
-  if (query.echo) notices.push({ tone: "info", text: "Echo classification updated. Runs with a manual review are left untouched." });
+  if (query.created) {
+    notices.push({
+      tone: "success",
+      text: "Propiedad creada. Suscribí cada plataforma a su feed debajo.",
+    });
+  }
+  if (query.saved) notices.push({ tone: "success", text: "Configuración guardada." });
+  if (query.rotated) {
+    notices.push({
+      tone: "info",
+      text: "Token del feed rotado. Actualizá ahora las URLs en ambas plataformas; las anteriores devuelven 404.",
+    });
+  }
+  if (query.blocked) {
+    notices.push({
+      tone: "success",
+      text: "Bloqueo manual agregado. Ya está incluido en ambos feeds.",
+    });
+  }
+  if (query.removed) notices.push({ tone: "info", text: "Bloqueo manual eliminado." });
+  if (query.echo) {
+    notices.push({
+      tone: "info",
+      text: "Clasificación de eco actualizada. Las ejecuciones con revisión manual quedan sin cambios.",
+    });
+  }
   if (query.synced) {
     const count = Number(query.synced);
     notices.push({
       tone: "success",
-      text: count > 0 ? `Sync finished · ${count} new reservation(s) imported.` : "Sync finished · no new reservations.",
+      text:
+        count > 0
+          ? `Sincronización finalizada · se importaron ${count} reservas nuevas.`
+          : "Sincronización finalizada · no se importaron reservas nuevas.",
     });
   }
   if (query.error) notices.push({ tone: "error", text: decodeURIComponent(String(query.error)).slice(0, 320) });
@@ -126,27 +162,27 @@ export default async function PropertyPage({
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <Link href="/" className="text-xs text-stone-500 hover:text-stone-800">
-            ← All properties
+            ← Todas las propiedades
           </Link>
           <div className="mt-2 flex items-center gap-2.5">
             <h1 className="text-xl font-semibold tracking-tight text-stone-900">{property.name}</h1>
             <span className="pill bg-stone-100 text-stone-600 ring-1 ring-stone-200">{property.timezone}</span>
             {property.isActive ? (
-              <span className="pill bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">live</span>
+              <span className="pill bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">activa</span>
             ) : (
-              <span className="pill bg-amber-50 text-amber-700 ring-1 ring-amber-200">paused</span>
+              <span className="pill bg-amber-50 text-amber-700 ring-1 ring-amber-200">pausada</span>
             )}
           </div>
           <p className="mt-1 text-sm text-stone-500">
-            {property.airbnbImportUrl ? "Airbnb connected" : "Airbnb not connected"} ·{" "}
-            {property.bookingImportUrl ? "Booking.com connected" : "Booking.com not connected"}
+            {property.airbnbImportUrl ? "Airbnb conectado" : "Airbnb no conectado"} ·{" "}
+            {property.bookingImportUrl ? "Booking.com conectado" : "Booking.com no conectado"}
           </p>
         </div>
 
         <form action={syncNowAction}>
           <input type="hidden" name="id" value={property.id} />
-          <SubmitButton className="btn-primary" pendingLabel="Syncing…">
-            Sync now
+          <SubmitButton className="btn-primary" pendingLabel="Sincronizando…">
+            Sincronizar ahora
           </SubmitButton>
         </form>
       </div>
@@ -173,7 +209,8 @@ export default async function PropertyPage({
       {openConflicts.length > 0 ? (
         <div className="mt-5 rounded-xl border border-rose-200 bg-rose-50/70 p-4">
           <h2 className="text-sm font-semibold text-rose-900">
-            {openConflicts.length} double booking{openConflicts.length === 1 ? "" : "s"} to resolve
+            {openConflicts.length}{" "}
+            {openConflicts.length === 1 ? "doble reserva" : "dobles reservas"} para resolver
           </h2>
           <ul className="mt-2 space-y-2 text-sm text-rose-900/90">
             {openConflicts.map((conflict) => (
@@ -187,15 +224,17 @@ export default async function PropertyPage({
                     <span className="font-medium">Booking.com</span>{" "}
                     {conflict.booking ? formatRange(conflict.booking.startDate, conflict.booking.endDate) : "—"}
                   </span>
-                  <span className="text-xs text-rose-700/70">detected {relativeTime(conflict.detectedAt)}</span>
+                  <span className="text-xs text-rose-700/70">
+                    detectada {relativeTime(conflict.detectedAt)}
+                  </span>
                 </div>
               </li>
             ))}
           </ul>
           <p className="mt-2 text-xs text-rose-800/80">
-            Both reservations exist and must be honoured. Contact the guest who booked last and cancel or relocate
-            them, then the feeds update automatically. If both blocks pre-date this service, they may be mirrored
-            copies — review them in “Mirrored blocks” below.
+            Ambas reservas existen y deben respetarse. Contactá al huésped que reservó más tarde y cancelá o cambiá
+            la fecha; después, los feeds se actualizan automáticamente. Si ambos bloqueos son anteriores a este
+            servicio, puede que sean copias reflejadas: revisalos en «Bloqueos reflejados».
           </p>
         </div>
       ) : null}
@@ -204,7 +243,9 @@ export default async function PropertyPage({
         <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold text-stone-900">{monthLabel(year, month)}</h2>
-            <p className="text-xs text-stone-500">{occupancy}% of nights blocked · {monthEvents.length} blocks visible</p>
+            <p className="text-xs text-stone-500">
+              {occupancy}% de noches bloqueadas · {monthEvents.length} bloqueos visibles
+            </p>
           </div>
           <div className="flex items-center gap-1">
             {(() => {
@@ -218,7 +259,7 @@ export default async function PropertyPage({
                     ←
                   </Link>
                   <Link href={`/properties/${property.id}`} className="btn-ghost px-2.5 py-1.5 text-xs">
-                    Today
+                    Hoy
                   </Link>
                   <Link href={`/properties/${property.id}?month=${key(next)}`} className="btn-secondary px-2.5 py-1.5">
                     →
@@ -233,47 +274,55 @@ export default async function PropertyPage({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="card p-5">
-          <h2 className="text-sm font-semibold text-stone-900">Export feeds</h2>
+          <h2 className="text-sm font-semibold text-stone-900">Feeds de exportación</h2>
           <p className="mt-1 text-xs text-stone-500">
-            Import each URL into the matching platform, once. They are read-only and always serve the latest state.
+            Importá cada URL en la plataforma correspondiente, una sola vez. Son de solo lectura y siempre muestran
+            el estado más reciente.
           </p>
 
           <div className="mt-4 space-y-4">
             <div>
               <p className="label">
-                Import into <span className="font-semibold">Airbnb</span> · Booking.com + host blocks
+                Importar en <span className="font-semibold">Airbnb</span> · Booking.com + bloqueos del anfitrión
               </p>
-              <CopyField value={forAirbnb} hint="Airbnb → Calendar → Availability → Connect calendars → Import" />
+              <CopyField
+                value={forAirbnb}
+                hint="Airbnb → Calendario → Disponibilidad → Conectar calendarios → Importar"
+              />
             </div>
             <div>
               <p className="label">
-                Import into <span className="font-semibold">Booking.com</span> · Airbnb + host blocks
+                Importar en <span className="font-semibold">Booking.com</span> · Airbnb + bloqueos del anfitrión
               </p>
-              <CopyField value={forBooking} hint="Extranet → Rates & Availability → Sync calendars → Import" />
+              <CopyField
+                value={forBooking}
+                hint="Extranet → Tarifas y disponibilidad → Sincronizar calendarios → Importar"
+              />
             </div>
           </div>
 
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-stone-100 pt-4">
             <p className="text-[11px] text-stone-400">
-              Rotating invalidates the URLs above. Guest names are never published.
+              Rotar el token invalida las URLs anteriores. Los nombres de los huéspedes nunca se publican.
             </p>
             <form action={rotateTokenAction}>
               <input type="hidden" name="id" value={property.id} />
               <SubmitButton
                 className="btn-secondary px-2.5 py-1.5 text-xs"
-                confirm="Rotate the feed token? The current URLs stop working immediately."
-                pendingLabel="Rotating…"
+                confirm="¿Rotar el token del feed? Las URLs actuales dejarán de funcionar de inmediato."
+                pendingLabel="Rotando…"
               >
-                Rotate token
+                Rotar token
               </SubmitButton>
             </form>
           </div>
         </section>
 
         <section className="card p-5">
-          <h2 className="text-sm font-semibold text-stone-900">Manual blocks</h2>
+          <h2 className="text-sm font-semibold text-stone-900">Bloqueos manuales</h2>
           <p className="mt-1 text-xs text-stone-500">
-            Maintenance or personal stays. Published immediately; platforms pick them up on their next refresh.
+            Para mantenimientos o visitas personales. Se publican de inmediato; las plataformas los toman en su
+            próxima actualización.
           </p>
 
           <form action={addManualBlockAction} className="mt-4 space-y-3">
@@ -281,13 +330,13 @@ export default async function PropertyPage({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="label" htmlFor="startDate">
-                  Check-in
+                  Ingreso
                 </label>
                 <input id="startDate" name="startDate" type="date" required defaultValue={today} className="input" />
               </div>
               <div>
                 <label className="label" htmlFor="endDate">
-                  Check-out
+                  Egreso
                 </label>
                 <input
                   id="endDate"
@@ -301,12 +350,17 @@ export default async function PropertyPage({
             </div>
             <div>
               <label className="label" htmlFor="summary">
-                Note <span className="font-normal text-stone-400">(optional)</span>
+                Nota <span className="font-normal text-stone-400">(opcional)</span>
               </label>
-              <input id="summary" name="summary" className="input" placeholder="Maintenance, family visit…" />
+              <input
+                id="summary"
+                name="summary"
+                className="input"
+                placeholder="Mantenimiento, visita familiar…"
+              />
             </div>
             <div className="flex justify-end">
-              <SubmitButton pendingLabel="Blocking…">Block dates</SubmitButton>
+              <SubmitButton pendingLabel="Bloqueando…">Bloquear fechas</SubmitButton>
             </div>
           </form>
 
@@ -317,35 +371,39 @@ export default async function PropertyPage({
                   <div className="min-w-0">
                     <p className="text-sm text-stone-800">
                       {formatRange(block.startDate, block.endDate)}
-                      {block.endDate <= today ? <span className="ml-2 text-xs text-stone-400">past</span> : null}
+                      {block.endDate <= today ? (
+                        <span className="ml-2 text-xs text-stone-400">pasado</span>
+                      ) : null}
                     </p>
-                    <p className="truncate text-xs text-stone-500">{block.summary ?? "Blocked"}</p>
+                    <p className="truncate text-xs text-stone-500">{block.summary ?? "Bloqueado"}</p>
                   </div>
                   <form action={deleteManualBlockAction}>
                     <input type="hidden" name="id" value={block.id} />
                     <input type="hidden" name="propertyId" value={property.id} />
                     <SubmitButton
                       className="btn-ghost px-2 py-1 text-xs text-rose-600 hover:bg-rose-50"
-                      confirm={`Remove the block ${formatRange(block.startDate, block.endDate)}?`}
-                      pendingLabel="…"
+                      confirm={`¿Quitar el bloqueo ${formatRange(block.startDate, block.endDate)}?`}
+                      pendingLabel="Quitando…"
                     >
-                      Remove
+                      Quitar
                     </SubmitButton>
                   </form>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-4 border-t border-stone-100 pt-4 text-xs text-stone-400">No manual blocks.</p>
+            <p className="mt-4 border-t border-stone-100 pt-4 text-xs text-stone-400">
+              No hay bloqueos manuales.
+            </p>
           )}
         </section>
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
         <section className="card p-5">
-          <h2 className="text-sm font-semibold text-stone-900">Upstream feeds & settings</h2>
+          <h2 className="text-sm font-semibold text-stone-900">Feeds de origen y configuración</h2>
           <p className="mt-1 text-xs text-stone-500">
-            The private iCal links you copied out of each platform. Polled every 5 minutes.
+            Los enlaces iCal privados que copiaste de cada plataforma. Se consultan cada 5 minutos.
           </p>
 
           <form action={updatePropertyAction} className="mt-4 space-y-4">
@@ -353,13 +411,13 @@ export default async function PropertyPage({
             <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label className="label" htmlFor="edit-name">
-                  Name
+                  Nombre
                 </label>
                 <input id="edit-name" name="name" required defaultValue={property.name} className="input" />
               </div>
               <div>
                 <label className="label" htmlFor="edit-timezone">
-                  Timezone
+                  Zona horaria
                 </label>
                 <input
                   id="edit-timezone"
@@ -378,7 +436,7 @@ export default async function PropertyPage({
             </div>
             <div>
               <label className="label" htmlFor="edit-airbnb">
-                Airbnb import URL
+                URL de importación de Airbnb
               </label>
               <input
                 id="edit-airbnb"
@@ -391,7 +449,7 @@ export default async function PropertyPage({
             </div>
             <div>
               <label className="label" htmlFor="edit-booking">
-                Booking.com import URL
+                URL de importación de Booking.com
               </label>
               <input
                 id="edit-booking"
@@ -409,30 +467,34 @@ export default async function PropertyPage({
                 defaultChecked={property.isActive}
                 className="h-4 w-4 rounded border-stone-300 text-emerald-700 focus:ring-emerald-600"
               />
-              Active (include in scheduled syncs)
+              Activa (incluir en las sincronizaciones programadas)
             </label>
             <div className="flex justify-end">
-              <SubmitButton pendingLabel="Saving…">Save settings</SubmitButton>
+              <SubmitButton pendingLabel="Guardando…">Guardar configuración</SubmitButton>
             </div>
           </form>
         </section>
 
         <section className="card p-5">
-          <h2 className="text-sm font-semibold text-stone-900">Sync activity</h2>
-          <p className="mt-1 text-xs text-stone-500">Last successful fetches, failures, and how many events were seen.</p>
+          <h2 className="text-sm font-semibold text-stone-900">Actividad de sincronización</h2>
+          <p className="mt-1 text-xs text-stone-500">
+            Últimas consultas correctas, errores y cantidad de eventos encontrados.
+          </p>
 
           {logs.length === 0 ? (
-            <p className="mt-4 text-xs text-stone-400">No syncs yet. Hit “Sync now” or wait for the cron.</p>
+            <p className="mt-4 text-xs text-stone-400">
+              Todavía no hay sincronizaciones. Presioná «Sincronizar ahora» o esperá al proceso programado.
+            </p>
           ) : (
             <div className="mt-3 overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-stone-200 text-[10px] uppercase tracking-wide text-stone-400">
-                    <th className="py-1.5 pr-3 font-medium">When</th>
-                    <th className="py-1.5 pr-3 font-medium">Source</th>
-                    <th className="py-1.5 pr-3 font-medium">Result</th>
-                    <th className="py-1.5 pr-3 font-medium text-right">Seen</th>
-                    <th className="py-1.5 font-medium text-right">New</th>
+                    <th className="py-1.5 pr-3 font-medium">Cuándo</th>
+                    <th className="py-1.5 pr-3 font-medium">Origen</th>
+                    <th className="py-1.5 pr-3 font-medium">Resultado</th>
+                    <th className="py-1.5 pr-3 font-medium text-right">Vistos</th>
+                    <th className="py-1.5 font-medium text-right">Nuevos</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-stone-100">
@@ -442,11 +504,11 @@ export default async function PropertyPage({
                         {relativeTime(log.startedAt)}
                       </td>
                       <td className="py-2 pr-3 text-stone-700">
-                        {log.source === "airbnb" ? "Airbnb" : log.source === "booking" ? "Booking" : "Host"}
+                        {log.source === "airbnb" ? "Airbnb" : log.source === "booking" ? "Booking.com" : "Anfitrión"}
                       </td>
                       <td className="py-2 pr-3">
                         <span className={`pill ${STATUS_STYLE[log.status] ?? ""}`}>
-                          {log.status === "error" ? "failed" : log.status}
+                          {STATUS_LABEL[log.status] ?? log.status}
                         </span>
                         {log.errorMessage ? (
                           <p className="mt-1 max-w-[260px] truncate text-[10px] text-rose-600">{log.errorMessage}</p>
@@ -466,37 +528,41 @@ export default async function PropertyPage({
       <section className="card mt-6 p-5">
         <div className="flex flex-wrap items-start justify-between gap-2">
           <div>
-            <h2 className="text-sm font-semibold text-stone-900">Mirrored blocks</h2>
+            <h2 className="text-sm font-semibold text-stone-900">Bloqueos reflejados</h2>
             <p className="mt-1 text-xs text-stone-500">
-              Blocks that each platform copied from the other. They are stored for audit but never re-published —
-              that is what prevents infinite echo loops.
+              Bloqueos que cada plataforma copió del otro. Se guardan para auditoría, pero nunca se vuelven a
+              publicar: eso evita los bucles infinitos de eco.
             </p>
           </div>
           <span className="pill bg-stone-100 text-stone-600 ring-1 ring-stone-200">{echoEvents.length}</span>
         </div>
 
         {echoEvents.length === 0 ? (
-          <p className="mt-4 text-xs text-stone-400">Nothing mirrored yet.</p>
+          <p className="mt-4 text-xs text-stone-400">Todavía no hay bloqueos reflejados.</p>
         ) : (
           <ul className="mt-4 divide-y divide-stone-100 border-t border-stone-100">
             {echoEvents.map((event) => (
               <li key={event.id} className="flex flex-wrap items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
                   <p className="text-sm text-stone-800">
-                    <span className="font-medium capitalize">{event.source}</span> ·{" "}
+                    <span className="font-medium">
+                      {event.source === "airbnb" ? "Airbnb" : "Booking.com"}
+                    </span>{" "}
+                    ·{" "}
                     {formatRange(event.startDate, event.endDate)}
                     {event.isEcho ? (
                       <span className="ml-2 pill bg-stone-100 text-stone-600 ring-1 ring-stone-200">
-                        {ECHO_REASON_LABEL[event.echoReason ?? ""] ?? "echo"}
+                        {ECHO_REASON_LABEL[event.echoReason ?? ""] ?? "eco"}
                       </span>
                     ) : (
                       <span className="ml-2 pill bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200">
-                        treated as real
+                        considerada real
                       </span>
                     )}
                   </p>
                   <p className="truncate text-xs text-stone-500">
-                    {event.summary ?? "No summary"} · first seen {formatDateLong(event.firstSeenAt.toISOString().slice(0, 10))}
+                    {event.summary ?? "Sin resumen"} · visto por primera vez{" "}
+                    {formatDateLong(event.firstSeenAt.toISOString().slice(0, 10))}
                   </p>
                 </div>
                 <form action={event.echoReason === "manual-override" && !event.isEcho ? resetEchoOverrideAction : toggleEchoAction}>
@@ -504,8 +570,8 @@ export default async function PropertyPage({
                   <input type="hidden" name="propertyId" value={property.id} />
                   <SubmitButton className="btn-secondary px-2.5 py-1.5 text-xs" pendingLabel="…">
                     {event.echoReason === "manual-override" && !event.isEcho
-                      ? "Reset to automatic"
-                      : "It's a real booking"}
+                      ? "Restablecer a automático"
+                      : "Es una reserva real"}
                   </SubmitButton>
                 </form>
               </li>
@@ -515,19 +581,19 @@ export default async function PropertyPage({
       </section>
 
       <section className="mt-6 rounded-xl border border-stone-200 bg-white p-5">
-        <h2 className="text-sm font-semibold text-stone-900">Danger zone</h2>
+        <h2 className="text-sm font-semibold text-stone-900">Zona de peligro</h2>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs text-stone-500">
-            Deleting removes the property, its events, and its feed URLs. The platforms will keep their last import.
+            Eliminarla borra la propiedad, sus eventos y las URLs de sus feeds. Las plataformas conservarán la última importación.
           </p>
           <form action={deletePropertyAction}>
             <input type="hidden" name="id" value={property.id} />
             <SubmitButton
               className="btn-danger px-3 py-1.5 text-xs"
-              confirm={`Delete “${property.name}” and all of its history? This cannot be undone.`}
-              pendingLabel="Deleting…"
+              confirm={`¿Eliminar «${property.name}» y todo su historial? Esta acción no se puede deshacer.`}
+              pendingLabel="Eliminando…"
             >
-              Delete property
+              Eliminar propiedad
             </SubmitButton>
           </form>
         </div>

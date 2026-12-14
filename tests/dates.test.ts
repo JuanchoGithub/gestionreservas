@@ -3,13 +3,16 @@ import {
   addDays,
   buildMonthGrid,
   diffDays,
+  formatDateLong,
   formatRange,
   fromEpochDay,
   isValidISODate,
   isoDateInTimeZone,
   monthEnd,
+  monthLabel,
   nextMonthStart,
   overlaps,
+  relativeTime,
   shiftMonth,
   toEpochDay,
   weekdayIndex,
@@ -59,8 +62,14 @@ describe("calendar dates", () => {
     expect(shiftMonth(2027, 12, 1)).toEqual({ year: 2028, month: 1 });
   });
 
-  it("formats ranges compactly", () => {
-    expect(formatRange("2027-01-10", "2027-01-13")).toBe("10–13 Jan");
-    expect(formatRange("2027-01-30", "2027-02-02")).toBe("30 Jan – 2 Feb");
+  it("formats dates and relative times in Argentine Spanish", () => {
+    expect(formatRange("2027-01-10", "2027-01-13")).toBe("10–13 ene");
+    expect(formatRange("2027-01-30", "2027-02-02")).toBe("30 ene – 2 feb");
+    expect(formatDateLong("2027-01-10")).toBe("10 de enero de 2027");
+    expect(monthLabel(2027, 1)).toBe("Enero de 2027");
+
+    const now = new Date("2027-01-10T12:00:00.000Z");
+    expect(relativeTime(new Date("2027-01-10T11:55:00.000Z"), now)).toBe("hace 5 minutos");
+    expect(relativeTime(now, now)).toBe("ahora");
   });
 });

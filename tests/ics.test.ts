@@ -209,7 +209,7 @@ describe("iCalendar generation", () => {
           uid: "gr-1@gestionreservas.local",
           startDate: "2027-01-10",
           endDate: "2027-01-13",
-          summary: "Booked (Booking.com)",
+          summary: "Reservado (Booking.com)",
           description: "gestionreservas-sync:1",
           stamp: new Date("2027-01-01T00:00:00Z"),
         },
@@ -217,7 +217,7 @@ describe("iCalendar generation", () => {
     });
     expect(body).toContain("DTSTART;VALUE=DATE:20270110");
     expect(body).toContain("DTEND;VALUE=DATE:20270113");
-    expect(body).toContain("SUMMARY:Booked (Booking.com)");
+    expect(body).toContain("SUMMARY:Reservado (Booking.com)");
     expect(body).toContain("REFRESH-INTERVAL;VALUE=DURATION:PT5M");
     expect(body.endsWith("END:VCALENDAR\r\n")).toBe(true);
   });
@@ -227,8 +227,8 @@ describe("iCalendar generation", () => {
       name: "Villa, \"Sunset\"; unit 2",
       timezone: "Europe/Madrid",
       events: [
-        { uid: "gr-a@x.test", startDate: "2027-03-01", endDate: "2027-03-05", summary: "Blocked (host)" },
-        { uid: "gr-b@x.test", startDate: "2027-04-10", endDate: "2027-04-11", summary: "Booked (Airbnb)" },
+        { uid: "gr-a@x.test", startDate: "2027-03-01", endDate: "2027-03-05", summary: "Bloqueado (anfitrión)" },
+        { uid: "gr-b@x.test", startDate: "2027-04-10", endDate: "2027-04-11", summary: "Reservado (Airbnb)" },
       ],
     });
     const { events } = parseIcs(body, "Europe/Madrid");
@@ -237,7 +237,7 @@ describe("iCalendar generation", () => {
       uid: "gr-a@x.test",
       startDate: "2027-03-01",
       endDate: "2027-03-05",
-      summary: "Blocked (host)",
+      summary: "Bloqueado (anfitrión)",
     });
   });
 
