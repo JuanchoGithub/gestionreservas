@@ -1,5 +1,7 @@
 # GestionReservas
 
+Deployed at **https://gestionreservas.vercel.app** (Vercel + Turso, sync triggered by GitHub Actions).
+
 Two-way availability sync between **Airbnb** and **Booking.com**, built on private iCal exports — the only integration both platforms offer individual hosts.
 
 It polls both feeds every 5 minutes, removes the blocks each platform mirrored from the other, publishes two clean read-only feeds back to them, and alerts you the moment a reservation lands or two bookings collide.
