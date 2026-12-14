@@ -37,7 +37,7 @@ function createDatabase(): Database {
     const allowEmbedded = process.env.ALLOW_EMBEDDED_DB === "true";
     if (onVercel || (process.env.NODE_ENV === "production" && !allowEmbedded)) {
       throw new Error(
-        "TURSO_DATABASE_URL is not set. Serverless deployments must point at a Turso/libSQL database. On a single VPS with a persistent disk, set ALLOW_EMBEDDED_DB=true to use a local SQLite file instead.",
+        "GR_TURSO_URL is not set. Serverless deployments must point at a Turso/libSQL database. On a single VPS with a persistent disk, set ALLOW_EMBEDDED_DB=true to use a local SQLite file instead.",
       );
     }
   }

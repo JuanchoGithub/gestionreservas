@@ -46,8 +46,8 @@ export function getConfig(): AppConfig {
   const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
 
   cached = {
-    tursoDatabaseUrl: process.env.TURSO_DATABASE_URL?.trim() || null,
-    tursoAuthToken: process.env.TURSO_AUTH_TOKEN?.trim() || null,
+    tursoDatabaseUrl: process.env.GR_TURSO_URL?.trim() || null,
+    tursoAuthToken: process.env.GR_TURSO_TOKEN?.trim() || null,
     authSecret,
     adminPassword,
     cronSecret: process.env.CRON_SECRET?.trim() || (isProduction ? required("CRON_SECRET") : "dev-cron-secret"),

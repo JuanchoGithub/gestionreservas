@@ -86,8 +86,8 @@ All variables are optional locally; required ones fail loudly in production.
 
 | Variable | Purpose |
 | --- | --- |
-| `TURSO_DATABASE_URL` | `libsql://…` URL of the Turso database. Empty = local SQLite file. |
-| `TURSO_AUTH_TOKEN` | Turso database token (`turso db tokens create <db>`). |
+| `GR_TURSO_URL` | `libsql://…` URL of the Turso database. Empty = local SQLite file. |
+| `GR_TURSO_TOKEN` | Turso database token (`turso db tokens create <db>`). |
 | `ALLOW_EMBEDDED_DB` | `true` allows the local SQLite file in a production build. Single VPS only. |
 | `ADMIN_PASSWORD` | Dashboard password. |
 | `AUTH_SECRET` | Signs session cookies. `openssl rand -base64 32`. |
@@ -106,10 +106,10 @@ All variables are optional locally; required ones fail loudly in production.
 ### Vercel + Turso (recommended)
 
 1. Create a database at [dashboard.turso.tech](https://dashboard.turso.tech) (or `turso db create gestionreservas`) and create a token for it (`turso db tokens create gestionreservas`). Keep the `libsql://` URL and the token.
-2. Import the repo into Vercel and set the environment variables above, including `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN`.
+2. Import the repo into Vercel and set the environment variables above, including `GR_TURSO_URL` and `GR_TURSO_TOKEN`.
 3. Apply migrations from your machine:
    ```bash
-   TURSO_DATABASE_URL="libsql://…" TURSO_AUTH_TOKEN="…" npm run db:setup
+   GR_TURSO_URL="libsql://…" GR_TURSO_TOKEN="…" npm run db:setup
    ```
 4. Deploy with `vercel --prod` or the Git integration.
 5. Trigger the sync every 5 minutes. Hobby accounts cannot use Vercel Cron for that interval, so this repo ships with a GitHub Actions schedule (`.github/workflows/sync.yml`). Add `APP_URL` and `CRON_SECRET` as repository secrets and enable Actions. On Pro you can instead add a `crons` entry to `vercel.json`; Vercel injects `Authorization: Bearer $CRON_SECRET` for its own crons.

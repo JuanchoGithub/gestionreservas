@@ -3,12 +3,12 @@ import type { AddressInfo } from "node:net";
 import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
-process.env.TURSO_DATABASE_URL = ":memory:";
+process.env.GR_TURSO_URL = ":memory:";
 process.env.ALLOW_PRIVATE_FEED_HOSTS = "true";
 process.env.ICS_DOMAIN = "gestionreservas.local";
 process.env.ADMIN_PASSWORD = "test-password";
 process.env.AUTH_SECRET = "test-secret";
-delete process.env.TURSO_AUTH_TOKEN;
+delete process.env.GR_TURSO_TOKEN;
 delete process.env.TELEGRAM_BOT_TOKEN;
 delete process.env.TELEGRAM_CHAT_ID;
 

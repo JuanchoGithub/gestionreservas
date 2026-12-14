@@ -17,7 +17,7 @@ async function main() {
     await migrate(drizzle(client), { migrationsFolder: "./drizzle" });
     console.log(
       tursoDatabaseUrl
-        ? "Migrations applied to TURSO_DATABASE_URL."
+        ? "Migrations applied to GR_TURSO_URL."
         : "Migrations applied to the local SQLite database (local.db).",
     );
   } finally {
