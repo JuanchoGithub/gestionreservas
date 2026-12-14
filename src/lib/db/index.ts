@@ -12,6 +12,17 @@ interface DbGlobal {
 
 const globalForDb = globalThis as unknown as DbGlobal;
 
+/** Host of the configured database, for diagnostics (never includes the token). */
+export function databaseDescription(): string {
+  const { tursoDatabaseUrl } = getConfig();
+  if (!tursoDatabaseUrl) return "local-file";
+  try {
+    return new URL(tursoDatabaseUrl).host;
+  } catch {
+    return "invalid-url";
+  }
+}
+
 /** True when no remote Turso database is configured (local SQLite file). */
 export function usingEmbeddedDatabase(): boolean {
   return !getConfig().tursoDatabaseUrl;

@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { usingEmbeddedDatabase } from "@/lib/db";
+import { databaseDescription, usingEmbeddedDatabase } from "@/lib/db";
 import { getConfig } from "@/lib/env";
 import { lastRun } from "@/lib/sync";
 
@@ -45,7 +45,12 @@ export async function GET(request: NextRequest) {
     console.error("[health] failed", error);
     const debug = request.headers.get("x-debug") === getConfig().cronSecret;
     return Response.json(
-      { ok: false, ...(debug ? describe(error) : {}) },
+      {
+        ok: false,
+        ...(debug
+          ? { ...describe(error), target: databaseDescription(), vercel: process.env.VERCEL ?? null }
+          : {}),
+      },
       { status: 500, headers: { "cache-control": "no-store" } },
     );
   }
