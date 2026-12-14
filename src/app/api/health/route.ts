@@ -17,7 +17,7 @@ export async function GET() {
     return Response.json(
       {
         ok: true,
-        database: usingEmbeddedDatabase() ? "embedded" : "postgres",
+        database: usingEmbeddedDatabase() ? "local-sqlite" : "turso",
         stale: ageMs !== null && ageMs > STALE_AFTER_MS,
         lastRun: run
           ? {
